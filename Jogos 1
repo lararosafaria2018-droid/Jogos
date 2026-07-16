@@ -1,0 +1,30 @@
+import { PRESET_CHARACTERS, type Character } from "./characters";
+
+const CUSTOM_KEY = "amora:custom_chars";
+const CHAT_KEY = (id: string) => `amora:chat:${id}`;
+
+export type ChatMessage = { role: "user"|"assistant"; content: string; image?: string; ts: number };
+
+export function getCustomCharacters(): Character[] {
+  if (typeof window === "undefined") return [];
+  try { return JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]"); } catch { return []; }
+}
+export function saveCustomCharacter(char: Character) {
+  const all = getCustomCharacters().filter(c => c.id !== char.id);
+  all.unshift(char);
+  localStorage.setItem(CUSTOM_KEY, JSON.stringify(all));
+}
+export function deleteCustomCharacter(id: string) {
+  localStorage.setItem(CUSTOM_KEY, JSON.stringify(getCustomCharacters().filter(c => c.id !== id)));
+  localStorage.removeItem(CHAT_KEY(id));
+}
+export function getAllCharacters() { return [...getCustomCharacters(), ...PRESET_CHARACTERS]; }
+export function findCharacter(id: string) { return getAllCharacters().find(c => c.id === id); }
+export function getChat(id: string): ChatMessage[] {
+  if (typeof window === "undefined") return [];
+  try { return JSON.parse(localStorage.getItem(CHAT_KEY(id)) || "[]"); } catch { return []; }
+}
+export function saveChat(id: string, msgs: ChatMessage[]) {
+  localStorage.setItem(CHAT_KEY(id), JSON.stringify(msgs.slice(-200)));
+}
+export function clearChat(id: string) { localStorage.removeItem(CHAT_KEY(id)); }
